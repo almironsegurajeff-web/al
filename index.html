@@ -399,9 +399,10 @@ const caja=()=>$('pista').getBoundingClientRect(),PISO=()=>caja().bottom-12;
 const ancho=()=>Math.max(60,$('cara2').offsetWidth);
 const rango=()=>{const q=caja(),m=ancho()/2;return[q.left+m,Math.max(q.left+m,q.right-m)]};
 function saltaA(nx){const A=act2,[a,b]=rango(),x=Math.max(a,Math.min(b,nx??a+Math.random()*(b-a)));A.j={x0:A.x,y0:Math.min(A.y,PISO()),x1:x,t:0,d:.5+Math.abs(x-A.x)/600};if(Math.abs(x-A.x)>4)A.dir=x>A.x?1:-1;A.modo='salta'}
-function camina(){const A=act2,[a,b]=rango();let m=a+Math.random()*(b-a);if(Math.abs(m-A.x)<70)m=A.x<(a+b)/2?b:a;A.meta=m;if(Math.abs(m-A.x)>4)A.dir=m>A.x?1:-1;A.modo='anda';if(!gesto&&!suena)verClip('pelota')}
-function descansa(){const A=act2;A.modo='para';A.hasta=A.t+2+Math.random()*1.6;if(!gesto)verClip(suena?'guitarra':alguna(CLIPS.concat(animo())));const[a,b]=rango();if(Math.random()<.7&&Math.max(A.x-a,b-A.x)>=130)dice(alguna(FR[clip]))}
-function decide(){$('dice').hidden=true;if(Math.random()<.25)saltaA();else camina()}
+function camina(){if(!gesto&&!suena)verClip('pelota');const A=act2,[a,b]=rango();let m=a+Math.random()*(b-a);if(Math.abs(m-A.x)<70)m=A.x<(a+b)/2?b:a;A.meta=m;if(Math.abs(m-A.x)>4)A.dir=m>A.x?1:-1;A.modo='anda'}
+let turno=false;
+function descansa(){const A=act2;A.modo='para';A.hasta=A.t+3.2+Math.random();if(!gesto)verClip(suena?'guitarra':(turno=!turno)?'pizza':'guitarra');const[a,b]=rango();if(Math.random()<.7&&Math.max(A.x-a,b-A.x)>=130)dice(alguna(FR[clip]))}
+function decide(){$('dice').hidden=true;camina()}
 function anima(q,ms=6000){gesto=q;verClip(q);clearTimeout(gt);gt=setTimeout(()=>{gesto=null},ms);const A=act2;if(pasea()&&A.modo!=='arrastra'&&A.modo!=='cae')saltaA(A.x);A.hasta=A.t+ms/1000}
 {const f=$('fab'),c=$('cara2'),A=act2;let ult=0,ini=false,s=null,mv=false;
  const paso=ms=>{requestAnimationFrame(paso);const dt=Math.min(.05,(ms-ult)/1000);ult=ms;if(document.hidden||document.querySelector('dialog[open]'))return;A.t+=dt;
@@ -414,7 +415,7 @@ function anima(q,ms=6000){gesto=q;verClip(q);clearTimeout(gt);gt=setTimeout(()=>
   else{
    A.y=PISO();
    if(!an){A.x=rango()[1];A.modo='para'}
-   else if(A.modo==='anda'){const d=A.meta-A.x,v=(innerWidth>700?120:82)*dt;if(Math.abs(d)<=v){A.x=A.meta;descansa()}else A.x+=Math.sign(d)*v;giro=Math.sin(A.t*9)*5;alto=Math.abs(Math.sin(A.t*9))*5}
+   else if(A.modo==='anda'){const[ra,rb]=rango();A.meta=Math.max(ra,Math.min(rb,A.meta));const d=A.meta-A.x,v=(innerWidth>700?120:82)*dt;if(Math.abs(d)<=v){A.x=A.meta;descansa()}else A.x+=Math.sign(d)*v;giro=Math.sin(A.t*9)*5;alto=Math.abs(Math.sin(A.t*9))*5}
    else if(A.modo==='para'){const r=suena?7:2.6;ey=1+Math.sin(A.t*r)*.022;ex=2-ey;giro=clip==='guitarra'?Math.sin(A.t*(suena?7:3.4))*4:0;if(A.t>A.hasta&&!esc)decide()}
    if(A.modo!=='salta'){const[a,b]=rango();if(A.x<a||A.x>b){A.x=Math.max(a,Math.min(b,A.x))}}}
   if(A.pum>0){A.pum-=dt;const k=Math.max(0,A.pum/.25);ey=1-.16*k;ex=1+.12*k}
